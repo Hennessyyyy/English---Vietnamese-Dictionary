@@ -1,4 +1,4 @@
-#test_commit
+#test
 import random
 import sys
 import unittest
