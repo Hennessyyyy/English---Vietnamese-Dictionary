@@ -277,7 +277,12 @@ class DictionaryGUI:
         self.search_var.set(word)#Cập nhật nội dung trong ô tìm kiếm
         #get() dùng để lấy giá trị còn set() dùng để thay dổi giá trị
 
-        self.display(word.upper()+"\n\n"+str(meaning))
+        self.display(
+            meaning.word.upper()
+            + "\n\nNghĩa: " + meaning.meaning
+            + "\nLoại từ: " + meaning.part_of_speech
+            + "\nVí dụ: " + meaning.example
+        )
         '''
         word.upper():      Chuyền từ tiếng Anh thành chữ in hoa
         +                  Nối các chuỗi với nhau
@@ -302,11 +307,10 @@ class DictionaryGUI:
         if not prefix:
         #Kiểm tra ô nhập có rỗng không
             return
-        words = self.bst.prefix(prefix)
+        words = self.bst.search_prefix(prefix, limit=20)
 
-        if words is not None:
-            for word in words[:20]:
-                self.suggestions.insert(tk.END, word)
+        for entry in words:
+             self.suggestions.insert(tk.END, entry.word)
     #6.Hàm update_recent- Cập nhật danh sách tra gần đây
     def update_recent(self):
 
@@ -354,11 +358,8 @@ class DictionaryGUI:
             "Ví dụ", "Nhập câu ví dụ:"
         )
 
-        return (
-            "Nghĩa: " + meaning
-            + "\nLoại từ: " + (word_type or "")
-            + "\nVí dụ: " + (example or "")
-        )
+        return meaning, word_type or "", example or ""
+            
 
     # 10. Thêm từ mới
     def add_word(self):
@@ -381,7 +382,7 @@ class DictionaryGUI:
         meaning = self.input_meaning()
 
         if meaning is not None:
-            self.bst.insert(word, meaning)
+            self.bst.insert(word, *meaning)
             self.search_word(word)
 
     # 11. Sửa nghĩa của từ
@@ -393,7 +394,7 @@ class DictionaryGUI:
         meaning = self.input_meaning()
 
         if meaning is not None:
-            self.bst.update(self.current_word, meaning)
+            self.bst.update(self.current_word, *meaning)
             self.search_word(
                 self.current_word, save_history=False
             )
