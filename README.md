@@ -32,7 +32,7 @@
 ## **2. Công nghệ và cấu trúc thư mục**
 
 ### Công nghệ sử dụng
-* **Ngôn ngữ lập trình:** Python 3.14
+* **Ngôn ngữ lập trình:** Python
 * **Giao diện người dùng (GUI):** Tkinter *(cập nhật theo thư viện nhóm dùng trong `gui.py`)*
 * **Đo lường & Trực quan hóa dữ liệu:** `time` / `timeit`, `matplotlib`
 * **Kiểm thử:** `unittest` / `pytest`
@@ -119,7 +119,6 @@ Gọi $n$ là số lượng từ vựng trong từ điển:
 | :---: | :---: | :---: | :---: | :---: |
 | $1.000$ | ... | ... | ... | ... |
 | $10.000$ | ... | ... | ... | ... |
-| $50.000$ | ... | ... | ... | ... |
 
 ### Biểu đồ trực quan
 ![Biểu đồ so sánh hiệu năng](docs/benchmark_chart.png)
@@ -154,4 +153,4 @@ Gọi $n$ là số lượng từ vựng trong từ điển:
 1. Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein, *Introduction to Algorithms (CLRS)*, 4th Edition, MIT Press, 2022.
 2. Robert Sedgewick, Kevin Wayne, *Algorithms*, 4th Edition, Addison-Wesley Professional, 2011.
 3. Tài liệu chính thức của Python Software Foundation: [Python 3 Documentation](https://docs.python.org/3/) & [Time Complexity - Python Wiki](https://wiki.python.org/moin/TimeComplexity).
-4. Nguồn dữ liệu từ điển Anh – Việt mở: *(Ghi rõ nguồn bộ dữ liệu bạn đặt trong thư mục `data/`, ví dụ: Free Vietnamese Dictionary Project / StarDict / Kaggle).*
+4. Nguồn dữ liệu từ điển Anh – Việt mở
