@@ -18,6 +18,7 @@ import time
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import NullFormatter
 
 from sorted_array import SortedArrayDict
 
@@ -134,6 +135,17 @@ def exp_time(words):
     plt.figure(figsize=(7, 4.5))
     plt.loglog(ns, t_bst, "o-", label="BST (nạp ngẫu nhiên)")
     plt.loglog(ns, t_bin, "s-", label="Tìm kiếm nhị phân (mảng sắp xếp)")
+    ax = plt.gca()
+    low, high = ax.get_ylim()
+    moc = (0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8,
+       10, 15, 20, 30, 50)
+    ticks = [t for t in moc if low <= t <= high]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f"{t:g}" for t in ticks])
+    ax.set_xticks(ns)
+    ax.set_xticklabels([str(n) for n in ns])
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.yaxis.set_minor_formatter(NullFormatter())
     plt.xlabel("Số từ n (log)"); plt.ylabel("Thời gian tra trung bình / từ (µs, log)")
     plt.title("Thời gian tra cứu - thang log–log")
     plt.grid(alpha=.3, which="both"); plt.legend(); plt.tight_layout()
