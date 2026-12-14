@@ -73,9 +73,9 @@
 * [x] **Chuyển đổi cấu trúc dữ liệu:** Cho phép người dùng chọn backend xử lý là `BST` hoặc `Sorted Array` ngay trên giao diện và hiển thị thời gian phản hồi thực tế.
 * [x] **Cập nhật từ điển:** Thêm từ mới, chỉnh sửa nghĩa của từ, xóa từ khỏi bộ từ điển.
 * [x] **Lịch sử tra cứu & Hoàn tác:** Xem danh sách từ đã tra gần đây (Linked List) và khôi phục thao tác vừa thực hiện (Stack).
-* [x] **Giao diện trực quan & Demo:**
+* [x] **Giao diện trực quan:**
 
-![Demo Ứng Dụng](docs/demo.gif)
+![Biểu đồ so sánh hiệu năng](docs/Giao diện tkinter.png)
 
 ---
 
@@ -109,7 +109,7 @@ Gọi $n$ là số lượng từ vựng trong từ điển:
 | $18.347$ | ... | ... | ... | ... |
 
 ### Biểu đồ trực quan
-![Biểu đồ so sánh hiệu năng](docs/benchmark_chart.png)
+![Biểu đồ hiệu năng](docs/2_thoi_gian_log_log.png)
 
 ---
 
@@ -117,13 +117,7 @@ Gọi $n$ là số lượng từ vựng trong từ điển:
 
 ### Hạn chế
 * Cây tìm kiếm nhị phân (`BST`) hiện tại chưa có cơ chế tự cân bằng; nếu nạp file dữ liệu đầu vào đã sắp xếp theo thứ tự bảng chữ cái, cây sẽ bị lệch phải hoàn toàn và hiệu năng giảm về $O(n)$.
-* Chưa hỗ trợ tìm kiếm mờ khi người dùng nhập sai chính tả hoặc tra cứu từ đồng nghĩa/trái nghĩa.
-* Dữ liệu từ điển hiện được nạp toàn bộ vào RAM khi khởi động, có thể tiêu tốn bộ nhớ nếu mở rộng lên hàng triệu mục từ.
-
-### Hướng phát triển
-* Nâng cấp `BST` lên các cấu trúc cây tự cân bằng như **AVL Tree**, **Red-Black Tree** hoặc sử dụng **Trie (Cây tiền tố)** để tối ưu hóa tốc độ gợi ý từ (Auto-complete).
-* Tích hợp **Hash Table (Bảng băm)** để đạt độ phức tạp tra cứu trung bình $O(1)$.
-* Bổ sung tính năng phát âm từ vựng (Text-to-Speech), lưu trữ dữ liệu bền vững bằng **SQLite**, và hỗ trợ tra cứu hai chiều Việt – Anh.
+* Chưa hỗ trợ tìm kiếm khi người dùng nhập sai chính tả hoặc tra cứu từ đồng nghĩa/trái nghĩa.
 
 ---
 

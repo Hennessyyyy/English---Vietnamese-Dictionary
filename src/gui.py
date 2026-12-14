@@ -1,13 +1,3 @@
-'''
-I.Tổng quan chương trình
-Tkinter: Tạo cửa sổ, nút bấm, ô nhập liệu
-DictionaryGUI: Điều khiển toàn bộ giao diện
-BST: Cây tìm kiếm nhị phân, xử lý dữ liệu từ điển
-RecentList: Lưu lịch sử tra từ
-BackStack : Lưu các từ trước đó để quay lại
-favorites: Danh sách các từ được đánh dấu
-'''
-
 #II.Khai báo thư viện
 import time
 import tkinter as tk
