@@ -9,11 +9,12 @@ favorites: Danh sách các từ được đánh dấu
 '''
 
 #II.Khai báo thư viện
+import time
 import tkinter as tk
 #Nhập thư viện tạo giao diện đồ họa đặt tên viết tắt là tk
 from tkinter import ttk,messagebox,simpledialog
 #ttk: Cung cấp các thành phần giao diện như nút bấm, nhãn, khung và ô nhập
-#messagebõ: Tạo hộp thoại thông báo,cảnh báo, xác nhận
+#messagebox: Tạo hộp thoại thông báo,cảnh báo, xác nhận
 #simpledialog: Tạo hộp thư thoại để người dùng nhập dữ liệu
 
 #Nhập cấu trúc dữ liệu từ file khác
@@ -33,12 +34,15 @@ else:
 
 class DictionaryGUI: 
 #Khai báo lớp quản lý giao diện từ điển
-    def __init__(self,root,bst):
-    #Hàm khởi tạo nhận vào cửa sổ và cây tìm kiếm nhị phân
+    def __init__(self, root, bst, sorted_array=None):
+    #Hàm khởi tạo nhận vào cửa sổ, cây tìm kiếm nhị phân và (tùy chọn) mảng sắp xếp
         self.root=root
         #Lưu cửa sổ chính vào đối tượng
         self.bst=bst
-        #Lưu cây từ điểm để sử dụng trong các phương thức khác
+        #Lưu cây từ điển để sử dụng trong các phương thức khác
+        self.sorted_array=sorted_array
+        #Lưu mảng sắp xếp (tìm kiếm nhị phân) để đối chiếu và chuyển đổi backend
+        self.backend_var = tk.StringVar(value="BST")
 
         #trong đó root là cửa sổ chính, còn bst là đối tượng quản lý các từ và nghĩa
 
@@ -96,6 +100,18 @@ class DictionaryGUI:
             text="Tra từ",  #Chữ hiển trị trên nút
             command= self.search_word   #khi nhấn nút, gọi hàm search_word
         ).pack(side="left",padx=5)      #Bố trí nút từ phía bên trái của khung, khoảng cách ngang 5 pixel
+
+        if self.sorted_array is not None:
+            ttk.Label(search_frame, text="Cấu trúc:").pack(side="left", padx=(10, 4))
+            backend_box = ttk.Combobox(
+                search_frame,
+                textvariable=self.backend_var,
+                values=("BST", "Sorted Array"),
+                state="readonly",
+                width=13
+            )
+            backend_box.pack(side="left")
+            backend_box.bind("<<ComboboxSelected>>", lambda _e: self.show_suggestions())
 
         #Nếu không có dấu() thì nghĩa là truyền phương thức để Tkinter gọi khi người dùng bấm nút. Nếu có dấu() thì python sẽ gọi phương thức ngay lúc tạo nút
 
@@ -177,11 +193,20 @@ class DictionaryGUI:
             padx=15
         )
         #Đặt khu vực hiển thị nghĩa bên cạnh khung danh sách và cho phép nó mở rộng theo kích thước cửa sổ
-        #2.11.Tạo các nút chức năng
+        #2.11.Tạo các nút chức năng và thanh trạng thái
+        self.status_var = tk.StringVar()
+        status_label = ttk.Label(
+            self.root,
+            textvariable=self.status_var,
+            anchor="w",
+            font=("Arial", 10)
+        )
+        status_label.pack(side="bottom", fill="x", padx=20, pady=(0, 8), before=content)
+        self._update_status_summary()
 
         buttons = ttk.Frame(self.root)
         buttons.pack(side="bottom", fill="x",
-                pady=15, before=content)
+                padx=20, pady=10, before=content)
         #Tạo 1 khung chứa các nút chứa năng bên dưới khu vực nội dung
         #Các nút đều có cấu trúc tương tự nhau
         ttk.Button(
@@ -220,6 +245,22 @@ class DictionaryGUI:
         self.entry.focus()
 #Đưa con trỏ nhập văn bản vào ô tìm kiếm ngay khi bật, giúp gõ từ ngay
 
+    def _active_backend(self):
+        if self.sorted_array is not None and self.backend_var.get() == "Sorted Array":
+            return self.sorted_array
+        return self.bst
+
+    def _update_status_summary(self, perf_note=""):
+        total = self.bst.count()
+        height = self.bst.height()
+        min_entry = self.bst.find_min()
+        max_entry = self.bst.find_max()
+        bounds = ""
+        if min_entry is not None and max_entry is not None:
+            bounds = f" | Min: {min_entry.word} | Max: {max_entry.word}"
+        base = f"Số từ: {total} | Chiều cao BST: {height}{bounds}"
+        self.status_var.set(f"{base}   ||   {perf_note}" if perf_note else base)
+
     #3.Hàm display- Hiển thị nội dung
     def display(self, text):
     #Khai báo phương thức hiển thị văn bản.
@@ -255,12 +296,28 @@ class DictionaryGUI:
             return False
             #Kết thúc hàm và tra cứu không thành công
 
-        #4.3.Tìm kiếm từ trong BST
+        #4.3.Tìm kiếm từ trong cấu trúc dữ liệu (và đối chiếu BST vs Sorted Array nếu có)
+        t0 = time.perf_counter()
+        bst_meaning = self.bst.search(word)
+        bst_us = (time.perf_counter() - t0) * 1e6
 
-        meaning = self.bst.search(word)
+        if self.sorted_array is not None:
+            t1 = time.perf_counter()
+            arr_meaning = self.sorted_array.search(word)
+            arr_us = (time.perf_counter() - t1) * 1e6
+            comps = self.sorted_array.comparisons
+            meaning = arr_meaning if self.backend_var.get() == "Sorted Array" else bst_meaning
+            self._update_status_summary(
+                f"Đang dùng: {self.backend_var.get()} | BST: {bst_us:.1f} µs | "
+                f"Binary Search: {arr_us:.1f} µs ({comps} so sánh)"
+            )
+        else:
+            meaning = bst_meaning
+            self._update_status_summary(f"BST: {bst_us:.1f} µs")
+
         #Gọi phương thức tìm kiếm trên cây BST, lưu nghĩa tìm đc vào biến meaning
         if meaning is None:
-            self.display("không tìm thấy từ"+word)
+            self.display("Không tìm thấy từ: " + word)
             return False
 
         #4.4. Lưu từ đang xem vào ngăn xếp
@@ -307,10 +364,11 @@ class DictionaryGUI:
         if not prefix:
         #Kiểm tra ô nhập có rỗng không
             return
-        words = self.bst.search_prefix(prefix, limit=20)
+        words = self._active_backend().search_prefix(prefix, limit=20)
 
         for entry in words:
-             self.suggestions.insert(tk.END, entry.word)
+            word_text = entry.word if hasattr(entry, "word") else str(entry)
+            self.suggestions.insert(tk.END, word_text)
     #6.Hàm update_recent- Cập nhật danh sách tra gần đây
     def update_recent(self):
 
@@ -348,7 +406,7 @@ class DictionaryGUI:
         meaning = simpledialog.askstring(
             "Nghĩa", "Nhập nghĩa tiếng Việt:"
         )
-        if not meaning:
+        if not meaning or not meaning.strip():
             return None
 
         word_type = simpledialog.askstring(
@@ -358,7 +416,7 @@ class DictionaryGUI:
             "Ví dụ", "Nhập câu ví dụ:"
         )
 
-        return meaning, word_type or "", example or ""
+        return meaning.strip(), (word_type or "").strip(), (example or "").strip()
             
 
     # 10. Thêm từ mới
@@ -383,18 +441,25 @@ class DictionaryGUI:
 
         if meaning is not None:
             self.bst.insert(word, *meaning)
+            if self.sorted_array is not None:
+                entry = self.bst.search(word)
+                self.sorted_array.insert(word, entry)
             self.search_word(word)
 
     # 11. Sửa nghĩa của từ
     def update_word(self):
 
         if self.current_word is None:
+            messagebox.showinfo("Thông báo", "Vui lòng tra một từ trước khi sửa!")
             return
 
         meaning = self.input_meaning()
 
         if meaning is not None:
             self.bst.update(self.current_word, *meaning)
+            if self.sorted_array is not None:
+                entry = self.bst.search(self.current_word)
+                self.sorted_array.update(self.current_word, entry)
             self.search_word(
                 self.current_word, save_history=False
             )
@@ -403,6 +468,7 @@ class DictionaryGUI:
     def delete_word(self):
 
         if self.current_word is None:
+            messagebox.showinfo("Thông báo", "Vui lòng tra một từ trước khi xóa!")
             return
 
         confirm = messagebox.askyesno(
@@ -413,6 +479,8 @@ class DictionaryGUI:
         if confirm:
             word = self.current_word
             self.bst.delete(word)
+            if self.sorted_array is not None:
+                self.sorted_array.delete(word)
 
             if word in self.favorites:
                 self.favorites.remove(word)
@@ -420,12 +488,14 @@ class DictionaryGUI:
 
             self.current_word = None
             self.search_var.set("")
+            self._update_status_summary(f"Đã xóa từ: {word}")
             self.display("Đã xóa từ: " + word)
 
     # 13. Đánh dấu hoặc bỏ đánh dấu
     def toggle_favorite(self):
 
         if self.current_word is None:
+            messagebox.showinfo("Thông báo", "Vui lòng tra một từ trước khi đánh dấu!")
             return
 
         if self.current_word in self.favorites:
@@ -445,8 +515,8 @@ class DictionaryGUI:
 
 
 # 15. Hàm để main.py khởi chạy giao diện
-def run_gui(bst):
+def run_gui(bst, sorted_array=None):
 
     root = tk.Tk()
-    DictionaryGUI(root, bst)
+    DictionaryGUI(root, bst, sorted_array=sorted_array)
     root.mainloop()
