@@ -8,7 +8,7 @@ Cách chạy:
 File dữ liệu: mỗi dòng 1 từ, trường đầu là từ (phân cách bằng TAB, '|' hoặc ',').
 Biểu đồ lưu vào thư mục charts/.
 """
-
+import csv
 import os
 import random
 import string
@@ -18,6 +18,7 @@ import time
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import NullFormatter
 
 from sorted_array import SortedArrayDict
 
@@ -32,19 +33,17 @@ rnd = random.Random(2024)
 
 def load_words(path):
     words = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#"):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.reader(f):
+            if not row:
                 continue
-            for sep in ("\t", "|", ","):
-                if sep in line:
-                    line = line.split(sep)[0]
-                    break
-            w = line.strip().lower()
-            if w:
-                words.append(w)
-    return list(dict.fromkeys(words))      
+            w = row[0].strip().lower()
+            if not w or w.startswith("#"):
+                continue
+            if not words and w in ("word", "english", "từ", "tu", "eng"):
+                continue                      
+            words.append(w)
+    return list(dict.fromkeys(words))             
 
 def synthetic_words(n):
     """Từ giả lập, phân bố chữ cái đầu gần với tiếng Anh."""
@@ -136,6 +135,17 @@ def exp_time(words):
     plt.figure(figsize=(7, 4.5))
     plt.loglog(ns, t_bst, "o-", label="BST (nạp ngẫu nhiên)")
     plt.loglog(ns, t_bin, "s-", label="Tìm kiếm nhị phân (mảng sắp xếp)")
+    ax = plt.gca()
+    low, high = ax.get_ylim()
+    moc = (0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8,
+       10, 15, 20, 30, 50)
+    ticks = [t for t in moc if low <= t <= high]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f"{t:g}" for t in ticks])
+    ax.set_xticks(ns)
+    ax.set_xticklabels([str(n) for n in ns])
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.yaxis.set_minor_formatter(NullFormatter())
     plt.xlabel("Số từ n (log)"); plt.ylabel("Thời gian tra trung bình / từ (µs, log)")
     plt.title("Thời gian tra cứu - thang log–log")
     plt.grid(alpha=.3, which="both"); plt.legend(); plt.tight_layout()
@@ -190,9 +200,18 @@ def draw_tree(ax, tree, title):
     for (x1, y1), (x2, y2) in edges:
         ax.plot([x1, x2], [y1, y2], "-", color="gray", lw=1, zorder=1)
     for x, y, n in pos.values():
-        ax.scatter([x], [y], s=900, color="#F2CF5B", edgecolor="black", zorder=2)
-        ax.text(x, y, _key(n), ha="center", va="center", fontsize=7, zorder=3)
-    ax.margins(0.04, 0.2); ax.set_title(title); ax.axis("off")
+        ax.text(
+            x, y, str(_key(n)),
+            ha="center", va="center", fontsize=6.5,
+            bbox=dict(
+                boxstyle="round,pad=0.2",
+                facecolor="#F2CF5B",
+                edgecolor="black",
+                linewidth=1,
+            ),
+            zorder=2,
+        )
+    ax.margins(0.07, 0.2); ax.set_title(title); ax.axis("off")
 
 def balanced_order(sorted_words):
     """Thứ tự nạp (giữa trước) để BST cân bằng hoàn hảo."""
