@@ -200,9 +200,18 @@ def draw_tree(ax, tree, title):
     for (x1, y1), (x2, y2) in edges:
         ax.plot([x1, x2], [y1, y2], "-", color="gray", lw=1, zorder=1)
     for x, y, n in pos.values():
-        ax.scatter([x], [y], s=900, color="#F2CF5B", edgecolor="black", zorder=2)
-        ax.text(x, y, _key(n), ha="center", va="center", fontsize=7, zorder=3)
-    ax.margins(0.04, 0.2); ax.set_title(title); ax.axis("off")
+        ax.text(
+            x, y, str(_key(n)),
+            ha="center", va="center", fontsize=6.5,
+            bbox=dict(
+                boxstyle="round,pad=0.2",
+                facecolor="#F2CF5B",
+                edgecolor="black",
+                linewidth=1,
+            ),
+            zorder=2,
+        )
+    ax.margins(0.07, 0.2); ax.set_title(title); ax.axis("off")
 
 def balanced_order(sorted_words):
     """Thứ tự nạp (giữa trước) để BST cân bằng hoàn hảo."""
