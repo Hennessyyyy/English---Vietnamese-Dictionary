@@ -5,6 +5,7 @@ SRC = "data/eng_vie_dictionary.csv"
 OUTPUTS = {
     "data/dict_1k.csv": 1000,
     "data/dict_10k.csv": 10000,
+    "data/dict_18347.csv": 18347,
     "data/dict_31.csv": 31,
 }
 
