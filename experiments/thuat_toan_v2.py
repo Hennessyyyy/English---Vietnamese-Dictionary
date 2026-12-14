@@ -1,24 +1,3 @@
-"""
-Module BST cho tu dien Anh - Viet (TV2).
-
-Quy uoc:
-- Khoa cua cay la tu da chuan hoa: strip() + casefold() -> khong phan biet hoa thuong.
-- Chieu cao: cay rong = 0, cay 1 nut = 1.
-- n = so tu trong cay, h = chieu cao, k = so ket qua tra ve.
-
-Do phuc tap (can bang -> suy bien):
-    search / insert / update / delete : O(log n) -> O(n)
-    find_min / find_max               : O(log n) -> O(n)
-    search_prefix (cat nhanh)         : O(log n + k) -> O(n)
-    inorder / preorder / height       : O(n)
-    count                             : O(1)
-
-Luu y: cac ham de quy (inorder, preorder, min, max, prefix) co the bi
-RecursionError khi cay suy bien voi n lon (vd nap theo thu tu chu cai).
-Trong main.py hay goi sys.setrecursionlimit(...) hoac dung inorder_iter().
-"""
-#test_commit
-
 class WordEntry:
     """Thong tin cua mot tu tieng Anh."""
 

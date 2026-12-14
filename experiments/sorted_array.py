@@ -1,9 +1,3 @@
-"""
-Mảng sắp xếp + tìm kiếm nhị phân TỰ CÀI ĐẶT (không dùng sorted/bisect/dict).
-Khóa là từ, không phân biệt hoa thường (chuẩn hóa bằng lower()).
-"""
-
-
 def merge_sort(a, key=lambda x: x):
     """Sắp xếp trộn (ổn định), O(n log n). Trả về list mới."""
     n = len(a)

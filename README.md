@@ -20,7 +20,7 @@
 ---
 
 ## **1. Giới thiệu đề tài**
-* **Bối cảnh & Lý do chọn đề tài:** Việc tra cứu từ vựng nhanh chóng đòi hỏi cách tổ chức dữ liệu tối ưu trong bộ nhớ. Đề tài xây dựng ứng dụng Từ điển Anh – Việt nhằm minh họa trực quan cách áp dụng các cấu trúc dữ liệu cơ bản vào bài toán thực tế.
+* **Bối cảnh đề tài:** Việc tra cứu từ vựng nhanh chóng đòi hỏi cách tổ chức dữ liệu tối ưu trong bộ nhớ. Đề tài xây dựng ứng dụng Từ điển Anh – Việt nhằm minh họa trực quan cách áp dụng các cấu trúc dữ liệu cơ bản vào bài toán thực tế.
 * **Mục tiêu:**
   * Xây dựng ứng dụng tra cứu từ điển Anh – Việt có giao diện đồ họa (GUI) thân thiện.
   * Cài đặt và đối chiếu hiệu năng giữa **Cây tìm kiếm nhị phân (BST)** và **Mảng đã sắp xếp (Sorted Array)** kết hợp tìm kiếm nhị phân.
@@ -41,14 +41,15 @@
 ├── README.md
 ├── requirements.txt
 ├── data/            # Dữ liệu từ điển (JSON/CSV/TXT) và nguồn dữ liệu gốc
+├── docs/            # Báo cáo, ảnh biểu đồ thực nghiệm
 ├── src/
 │   ├── bst.py           # Cài đặt Cây tìm kiếm nhị phân (Binary Search Tree)
-│   ├── sorted_array.py  # Cài đặt Mảng sắp xếp & Tìm kiếm nhị phân (Binary Search)
-│   ├── recent_list.py   # Cài đặt Danh sách liên kết (Linked List) + Ngăn xếp (Stack)
+|   ├── data_loader.py           # Đọc data
 │   ├── gui.py           # Giao diện người dùng
-│   └── main.py          # Điểm khởi chạy chính của ứng dụng
-├── experiments/     # Mã nguồn đo thời gian thực thi và xuất biểu đồ so sánh
-├── docs/            # Báo cáo chi tiết, ảnh biểu đồ thực nghiệm, GIF demo
+│   ├── main.py          # Khởi chạy ứng dụng
+│   ├── recent_list.py   # Cài đặt Danh sách liên kết (Linked List) + Ngăn xếp (Stack)
+│   └── sorted_array.py  # Cài đặt Mảng sắp xếp & Tìm kiếm nhị phân (Binary Search)
+├── experiments/     # Đo thời gian thực thi và xuất biểu đồ so sánh
 └── tests/           # Thử nghiệm
 ```
 
@@ -57,14 +58,14 @@
 ## **3. Thiết kế cấu trúc dữ liệu**
 
 1. **Mảng đã sắp xếp (`sorted_array.py`):**
-   * Lưu trữ danh sách các cặp `(từ_tiếng_anh, nghĩa_tiếng_việt)` được sắp xếp tăng dần theo thứ tự từ điển.
+   * Lưu trữ danh sách các cặp `(word, meaning)` được sắp xếp tăng dần theo thứ tự từ điển.
    * Sử dụng thuật toán **Tìm kiếm nhị phân (Binary Search)** để tra cứu từ và tìm kiếm tiền tố.
 2. **Cây tìm kiếm nhị phân (`bst.py`):**
-   * Mỗi nút (`Node`) lưu thông tin từ vựng (`word`), giải nghĩa (`meaning`), phiên âm/từ loại (nếu có) cùng hai con trỏ `left` và `right`.
+   * Mỗi nút (`Node`) lưu thông tin từ vựng (`word`), giải nghĩa (`meaning`), loại từ (`pos`), ví dụ (`examples`) cùng hai con trỏ `left` và `right`.
    * Quy tắc: Cây con trái chứa các từ có thứ tự từ điển nhỏ hơn nút gốc; cây con phải chứa các từ lớn hơn nút gốc.
 3. **Lịch sử & Hoàn tác (`recent_list.py`):**
-   * **Danh sách liên kết (Linked List):** Lưu trữ danh sách các từ vừa tra cứu gần đây theo thứ tự thời gian, dễ dàng đưa từ mới tra lên đầu danh sách.
-   * **Ngăn xếp (Stack):** Lưu trạng thái các thao tác thêm/xóa/sửa từ vựng để hỗ trợ tính năng hoàn tác theo cơ chế LIFO.
+   * **Danh sách liên kết (Linked List):** Lưu trữ danh sách các từ vừa tra cứu gần đây theo thứ tự thời gian.
+   * **Ngăn xếp (Stack):** Lưu trạng thái các thao tác thêm/xóa/sửa từ vựng để hỗ trợ tính năng hoàn tác theo cơ chế LIFO (vào sau - ra trước).
 
 ---
 

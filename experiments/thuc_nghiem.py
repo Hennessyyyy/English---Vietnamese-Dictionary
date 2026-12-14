@@ -1,15 +1,6 @@
-"""
-experiments.py - TV3: thực nghiệm & biểu đồ.
-
-Cách chạy:
-    python experiments.py                       # dữ liệu giả lập để thử
-    python experiments.py data/dictionary.txt   # dữ liệu thật của nhóm
-
-File dữ liệu: mỗi dòng 1 từ, trường đầu là từ (phân cách bằng TAB, '|' hoặc ',').
-Biểu đồ lưu vào thư mục charts/.
-"""
 import csv
 import os
+from pathlib import Path
 import random
 import string
 import sys
@@ -20,14 +11,20 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter
 
+ROOT_DIR = Path(__file__).resolve().parents[1]
+SRC_DIR = ROOT_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
 from sorted_array import SortedArrayDict
+from bst import BST
 
 sys.setrecursionlimit(50000)
 
-from thuat_toan_v2 import BST
-BST_SOURCE = "thuat_toan_v2.py"
+BST_SOURCE = "src/bst.py"
+DEFAULT_DATA = ROOT_DIR / "data" / "eng_vie_dictionary.csv"
 
-OUT = "charts"
+OUT = str(ROOT_DIR / "docs" / "charts")
 os.makedirs(OUT, exist_ok=True)
 rnd = random.Random(2024)
 
@@ -241,7 +238,12 @@ def exp_shape(words, n=31):
     print("\n[TN4] Đã vẽ hình BST với n = 31.")
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else None
+    if len(sys.argv) > 1:
+        path = sys.argv[1]
+    elif DEFAULT_DATA.exists():
+        path = str(DEFAULT_DATA)
+    else:
+        path = None
     words = get_words(path, 20000)
     print(f"BST đang dùng: {BST_SOURCE}")
     if len(words) < 31:
