@@ -8,7 +8,7 @@ Cách chạy:
 File dữ liệu: mỗi dòng 1 từ, trường đầu là từ (phân cách bằng TAB, '|' hoặc ',').
 Biểu đồ lưu vào thư mục charts/.
 """
-
+import csv
 import os
 import random
 import string
@@ -32,19 +32,17 @@ rnd = random.Random(2024)
 
 def load_words(path):
     words = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#"):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.reader(f):
+            if not row:
                 continue
-            for sep in ("\t", "|", ","):
-                if sep in line:
-                    line = line.split(sep)[0]
-                    break
-            w = line.strip().lower()
-            if w:
-                words.append(w)
-    return list(dict.fromkeys(words))      
+            w = row[0].strip().lower()
+            if not w or w.startswith("#"):
+                continue
+            if not words and w in ("word", "english", "từ", "tu", "eng"):
+                continue                      
+            words.append(w)
+    return list(dict.fromkeys(words))             
 
 def synthetic_words(n):
     """Từ giả lập, phân bố chữ cái đầu gần với tiếng Anh."""
