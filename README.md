@@ -75,7 +75,7 @@
 * [x] **Lịch sử tra cứu & Hoàn tác:** Xem danh sách từ đã tra gần đây (Linked List) và khôi phục thao tác vừa thực hiện (Stack).
 * [x] **Giao diện trực quan:**
 
-![Biểu đồ so sánh hiệu năng](docs/Giao diện tkinter.png)
+![Biểu đồ so sánh hiệu năng](docs/giao_dien_tkinter.png)
 
 ---
 
@@ -109,7 +109,7 @@ Gọi $n$ là số lượng từ vựng trong từ điển:
 | $18.347$ | ... | ... | ... | ... |
 
 ### Biểu đồ trực quan
-![Biểu đồ hiệu năng](docs/2_thoi_gian_log_log.png)
+![Biểu đồ hiệu năng](docs/charts/2_thoi_gian_log_log.png)
 
 ---
 
