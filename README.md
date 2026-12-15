@@ -74,7 +74,7 @@
   ```bash
   python src/sorted_array.py
   python -m tests.test_recent
-  python -m unittest experiments/test_bst.py
+  python experiments/test_bst.py
   ```
 
 ---
@@ -130,7 +130,7 @@ Gọi $n$ là số lượng từ trong từ điển, $m$ là số kết quả tr
   3. Phân bố số lượng từ theo 26 chữ cái đầu.
   4. Trực quan hóa hình dạng cây BST với $n = 31$ trong 3 trường hợp: nạp ngẫu nhiên, nạp tăng dần (suy biến) và nạp cân bằng hoàn hảo.
 
-### Kết quả đo lường tiêu biểu
+### Kết quả đo lường tiêu biểu (Trên mẫu máy cụ thể)
 | Số lượng từ ($n$) | Thời gian tra - BST ($\mu\text{s}$/từ) | Thời gian tra - Binary Search ($\mu\text{s}$/từ) | Chiều cao BST (nạp ngẫu nhiên, $n \le 3.000$) |
 | :---: | :---: | :---: | :---: |
 | $1.000$ | $0.772$ | $1.389$ | $19$ *(tại $n=698$)* |
@@ -150,6 +150,7 @@ Gọi $n$ là số lượng từ trong từ điển, $m$ là số kết quả tr
 * Cây tìm kiếm nhị phân (`BST`) chưa cài đặt cơ chế tự cân bằng (như AVL hoặc Red-Black Tree); nếu nạp trực tiếp dữ liệu đã sắp xếp mà không xáo trộn, chiều cao cây đạt $h = n$ và độ phức tạp suy biến về $O(n)$.
 * Chưa hỗ trợ tìm kiếm mờ (fuzzy search) khi người dùng nhập sai chính tả hoặc tra cứu hai chiều Việt – Anh.
 * Dữ liệu hiện được nạp toàn bộ vào bộ nhớ RAM từ file CSV khi khởi động.
+* Danh sách đánh dấu chỉ tồn tại trong phiên đang chạy.
 
 ---
 
