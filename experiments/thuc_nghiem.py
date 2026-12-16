@@ -117,41 +117,61 @@ def exp_height(words):
 
 def exp_time(words):
     """Thời gian tra: BST (nạp ngẫu nhiên) vs tìm kiếm nhị phân, thang log-log."""
-    ns = sizes_up_to(len(words), points=8, n_min=1000)
+    import os
+
+    ns = [125 * (2 ** i) for i in range(8) if 125 * (2 ** i) <= len(words)]
     t_bst, t_bin = [], []
+    all_runs = []
+
     for n in ns:
         sub = words[:n]
         shuf = sub[:]
         rnd.shuffle(shuf)
         tree = build_bst(shuf)
         arr = SortedArrayDict.from_pairs([(w, w) for w in sub])
-        queries = [rnd.choice(sub) for _ in range(min(2000, n))]
-        t_bst.append(avg_search_time(tree.search, queries))
-        t_bin.append(avg_search_time(arr.search, queries))
+        queries = [rnd.choice(sub) for _ in range(2000)]
 
-    plt.figure(figsize=(7, 4.5))
+        bst_runs = [avg_search_time(tree.search, queries) for _ in range(5)]
+        bin_runs = [avg_search_time(arr.search, queries) for _ in range(5)]
+        t_bst.append(min(bst_runs))
+        t_bin.append(min(bin_runs))
+        all_runs.append((n, bst_runs, bin_runs))
+
+    plt.figure(figsize=(7.5, 4.5))
     plt.loglog(ns, t_bst, "o-", label="BST (nạp ngẫu nhiên)")
     plt.loglog(ns, t_bin, "s-", label="Tìm kiếm nhị phân (mảng sắp xếp)")
+
     ax = plt.gca()
     low, high = ax.get_ylim()
-    moc = (0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8,
-       10, 15, 20, 30, 50)
+    moc = (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1,
+           1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50)
     ticks = [t for t in moc if low <= t <= high]
     ax.set_yticks(ticks)
     ax.set_yticklabels([f"{t:g}" for t in ticks])
     ax.set_xticks(ns)
-    ax.set_xticklabels([str(n) for n in ns])
+    ax.set_xticklabels([str(n) for n in ns], fontsize=9)
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.yaxis.set_minor_formatter(NullFormatter())
-    plt.xlabel("Số từ n (log)"); plt.ylabel("Thời gian tra trung bình / từ (µs, log)")
-    plt.title("Thời gian tra cứu - thang log–log")
-    plt.grid(alpha=.3, which="both"); plt.legend(); plt.tight_layout()
-    plt.savefig(f"{OUT}/2_thoi_gian_log_log.png", dpi=150); plt.close()
 
-    print("\n[TN2] Thời gian tra trung bình (µs/từ)")
-    print(f"{'n':>8} {'BST':>10} {'Nhị phân':>10}")
-    for n, a, b in zip(ns, t_bst, t_bin):
-        print(f"{n:>8} {a:>10.3f} {b:>10.3f}")
+    plt.xlabel("Số từ n (log)")
+    plt.ylabel("Thời gian tra trung bình / từ (µs, log)")
+    plt.title("Thời gian tra cứu - thang log–log")
+    plt.grid(alpha=.3, which="both")
+    plt.legend()
+    plt.tight_layout()
+
+    out_path = os.path.join(OUT, "2_thoi_gian_log_log.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+
+    print("\n[TN2] Thời gian tra trung bình nhỏ nhất sau 5 lần đo (µs/từ)")
+    print(f"{'n':>8} {'BST (min)':>10} {'Nhị phân (min)':>15}   Chi tiết 5 lần đo (BST | Nhị phân)")
+    for (n, b_runs, a_runs), b_min, a_min in zip(all_runs, t_bst, t_bin):
+        b_str = ", ".join(f"{x:.3f}" for x in b_runs)
+        a_str = ", ".join(f"{x:.3f}" for x in a_runs)
+        print(f"{n:>8} {b_min:>10.3f} {a_min:>15.3f}   [{b_str}] | [{a_str}]")
+    print(f"--> Đã lưu ảnh tại: {os.path.abspath(out_path)}")
+
 
 def exp_letters(words):
     """Số từ theo chữ cái đầu (26 cột), đếm bằng mảng, không dùng dict."""
